@@ -1,0 +1,64 @@
+apiVersion: security.istio.io/v1
+kind: RequestAuthentication
+metadata:
+  name: jwt-auth-gateway
+  namespace: istio-system
+spec:
+  selector:
+    matchLabels:
+      istio: ingressgateway
+  jwtRules:
+    - issuer: {{ .Values.jwt.issuer | quote }}
+      jwksUri: {{ .Values.jwt.jwksUri | quote }}
+      forwardOriginalToken: true
+---
+apiVersion: security.istio.io/v1
+kind: RequestAuthentication
+metadata:
+  name: jwt-auth-workload
+  namespace: {{ .Values.namespace }}
+spec:
+  selector:
+    matchLabels:
+      app: lab-service
+  jwtRules:
+    - issuer: {{ .Values.jwt.issuer | quote }}
+      jwksUri: {{ .Values.jwt.jwksUri | quote }}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: require-jwt-v1
+  namespace: {{ .Values.namespace }}
+spec:
+  selector:
+    matchLabels:
+      app: lab-service
+      version: v1
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            requestPrincipals: ["{{ .Values.jwt.issuer }}/*"]
+      when:
+        - key: request.auth.claims[email]
+          values: [ {{ .Values.serviceAccountEmail1 | quote }} ]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: require-jwt-v2
+  namespace: {{ .Values.namespace }}
+spec:
+  selector:
+    matchLabels:
+      app: lab-service
+      version: v2
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            requestPrincipals: ["{{ .Values.jwt.issuer }}/*"]
+      when:
+        - key: request.auth.claims[email]
+          values: [ {{ .Values.serviceAccountEmail2 | quote }} ]

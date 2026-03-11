@@ -1,0 +1,22 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: selfsigned-issuer
+  namespace: {{ .Values.namespace }}
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: mesh-lab-cert
+  namespace: {{ .Values.namespace }}
+spec:
+  isCA: false
+  commonName: {{ .Values.hostname }}
+  dnsNames:
+    - {{ .Values.hostname }}
+  secretName: mesh-lab-tls-secret
+  issuerRef:
+    name: selfsigned-issuer
+    kind: Issuer

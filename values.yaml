@@ -1,0 +1,26 @@
+# Default values for istio-jwt-demo.
+# This is a YAML-formatted file.
+
+namespace: mesh-lab
+hostname: mesh-lab.local
+
+# GCP Service Account Email for JWT AuthorizationPolicy (first nginx)
+serviceAccountEmail1: "gh-wif-test@data-fabric-423913-r0.iam.gserviceaccount.com"
+
+# Second GCP Service Account for the second nginx
+serviceAccountEmail2: "gh-wif-test2@data-fabric-423913-r0.iam.gserviceaccount.com"
+
+# JWT configuration
+jwt:
+  issuer: "https://accounts.google.com"
+  jwksUri: "https://www.googleapis.com/oauth2/v3/certs"
+
+# Image configuration
+image:
+  repository: nginx
+  tag: latest
+  pullPolicy: IfNotPresent
+
+# Security levels
+security:
+  mtlsMode: STRICT
